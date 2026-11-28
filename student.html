@@ -431,7 +431,7 @@ var LC=[],LL=[],LSEL=null;
 function renderLessons(cs,ls){LC=cs;LL=ls;LSEL=null;drawLessons()}
 function drawLessons(){
  var h=$("tL");
- if(!LC.length){h.innerHTML='<p class="mute">No lessons have been added yet.</p>';return}
+ if(!LC.length){h.innerHTML='<p class="mute">No courses are available yet. Check again later.</p>';return}
  if(LSEL===null){
   h.innerHTML='<p class="mute" style="margin-top:0">Choose a course to see its audio lessons.</p><div class="cgrid">'+LC.map(function(c){var n=LL.filter(function(x){return String(x.course_id)===String(c.id)}).length;
    return'<button type="button" class="ccard" data-a="open" data-c="'+esc(c.id)+'"><b>'+esc(c.title)+'</b>'+(c.description?'<span class="mute">'+esc(c.description)+'</span>':'')+'<small>'+n+' lesson'+(n===1?'':'s')+' &rsaquo;</small></button>'}).join("")+'</div>';return}
@@ -641,7 +641,7 @@ function load(){show("vApp");$("cu").textContent=me.student_number;
  Promise.all([sb.from("receipts").select("*"),
   sb.from("bfs_courses").select("*").order("sort"),
   sb.from("bfs_lessons").select("*").order("sort")]).then(function(r){
-  var rc=(r[0].data||[]).filter(function(x){return!x.deleted_at});RCL=rc;(function(){var mp=me.programme,cs=(r[1].data||[]).filter(function(c){var g=c.programme||"all";return g==="all"||g===mp}),ok={};cs.forEach(function(c){ok[c.id]=1});renderLessons(cs,(r[2].data||[]).filter(function(l){return ok[l.course_id]}))})();
+  var rc=(r[0].data||[]).filter(function(x){return!x.deleted_at});RCL=rc;(function(){var mp=me.programme,cs=(r[1].data||[]).filter(function(c){var g=c.programme||"all";return c.visible!==false&&(g==="all"||g===mp)}),ok={};cs.forEach(function(c){ok[c.id]=1});renderLessons(cs,(r[2].data||[]).filter(function(l){return ok[l.course_id]}))})();
   paintPay(rc);loadGrades();startPay()
 })}
 
