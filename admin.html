@@ -127,10 +127,25 @@ button.dg{color:#B3261E;border-color:#B3261E;background:#fff}
 .cvb{flex:1;min-width:220px}.cvb .t{font-size:1.05rem}
 .cvs{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:12px 0;background:#F7FCFB;cursor:pointer}
 .cvs span{line-height:1.35}
+.lga{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;color:#fff;font-weight:700;overflow:hidden}.lga img{width:100%;height:100%;object-fit:cover}
+.lgr{display:flex;gap:12px;align-items:center}
+.lnk{background:none;border:0;color:var(--head);padding:0;font-weight:600;text-align:left;cursor:pointer;font-size:inherit}.lnk:hover{text-decoration:underline}
+.lgm{position:fixed;inset:0;background:rgba(15,25,40,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.lgb{background:#fff;border-radius:10px;width:min(640px,100%);box-shadow:0 18px 50px rgba(0,0,0,.3);padding:18px 20px}
+.lgp{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.lgp .big{width:110px;height:110px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 2rem Lora,Georgia,serif;color:#fff;overflow:hidden}.lgp .big img{width:100%;height:100%;object-fit:cover}
+.lgt{width:100%;border-collapse:collapse}.lgt td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:top}.lgt td:first-child{color:var(--mute);width:38%}
+#bell{position:relative}.bn{background:#C62828;color:#fff;border-radius:10px;padding:0 6px;font-size:.72rem;margin-left:6px;font-weight:700}
+.bellp{position:fixed;top:56px;right:12px;width:min(400px,94vw);max-height:72vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.22);z-index:150}
+.bph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.bi{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}.bi.new{background:#F1FAF8}
+.bi .e{flex:0 0 34px;height:34px;border-radius:50%;background:var(--alt);display:flex;align-items:center;justify-content:center;font-size:1.1rem}.bi small{display:block;color:var(--mute)}
+.ntt{position:fixed;right:14px;bottom:14px;background:var(--head);color:#fff;padding:10px 14px;border-radius:8px;z-index:160;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Born For Service: Admin</b><span style="flex:1"></span><button class="o" id="out" hidden>Sign out</button></div></header>
+<header><div class="wrap"><b>Born For Service: Admin</b><span style="flex:1"></span><button class="o" id="bell" hidden aria-label="Notifications" title="Notifications">&#128276;<span id="bellN" class="bn" hidden></span></button> <button class="o" id="out" hidden>Sign out</button></div></header>
+<div id="bellp" class="bellp" hidden></div>
 <div class="wrap">
 
 <div id="login" style="max-width:420px;margin:28px auto">
@@ -858,6 +873,32 @@ function visSwitch(c){return'<label class="cvs"><input type="checkbox" data-a="c
 function cvPaint(i,on){var c=document.getElementById("cv_"+i);
  if(c){c.classList.toggle("on",on);var sm=c.querySelector(".cvt small");if(sm)sm.textContent=on?"Visible":"Hidden";var ch=c.querySelector(".cvch");if(ch){ch.textContent=on?"Visible to students":"Hidden from students";ch.className="amchip cvch"+(on?" pub":"")}}
  var all=document.querySelectorAll('.cvc input[data-a="cvis"]'),n=document.querySelectorAll('.cvc input[data-a="cvis"]:checked').length,a=document.getElementById("cv_n1"),b=document.getElementById("cv_n2");if(a)a.textContent=n;if(b)b.textContent=all.length-n}
+var LG={f:"all",q:"",map:{},ok:true,ph:{},tried:{}};
+function logWhen(u){var x=u&&LG.map[u];return x&&x.last_login?new Date(x.last_login):null}
+function logFmt(d){return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" at "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function logAgo(d){var s=Math.floor((Date.now()-d)/1000);if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";var n=Math.floor(s/86400);return n===1?"yesterday":n+" days ago"}
+function logCol(n){var h=0;n=String(n||"");for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return"hsl("+h+",45%,40%)"}
+function logIni(n){var a=String(n||"").trim().split(/\s+/);return((a[0]||"").charAt(0)+(a.length>1?a[a.length-1].charAt(0):"")).toUpperCase()}
+function logAv(s){var u=s.photo_path&&LG.ph[s.photo_path];return'<span class="lga" data-ph="'+pe(s.photo_path||"")+'" style="background:'+logCol(s.full_name)+'">'+(u?'<img alt="" src="'+pe(u)+'">':pe(logIni(s.full_name)))+'</span>'}
+function logPhotos(){var need=[];ST.forEach(function(s){if(s.photo_path&&!LG.ph[s.photo_path]&&!LG.tried[s.photo_path]){LG.tried[s.photo_path]=1;need.push(s.photo_path)}});if(!need.length)return;
+ sb.storage.from("student-photos").createSignedUrls(need,3600).then(function(r){(r.data||[]).forEach(function(o){if(o&&o.signedUrl&&o.path)LG.ph[o.path]=o.signedUrl});
+  [].forEach.call(document.querySelectorAll(".lga[data-ph]"),function(el){var p=el.getAttribute("data-ph");if(p&&LG.ph[p]&&!el.querySelector("img"))el.innerHTML='<img alt="" src="'+pe(LG.ph[p])+'">'})}).catch(function(){})}
+function logList(){var el=document.getElementById("lg_list");if(!el)return;var q=LG.q.toLowerCase(),now=Date.now();
+ var rows=ST.filter(function(s){var d=logWhen(s.user_id);if(LG.f==="never"&&d)return false;if(LG.f==="week"&&!(d&&now-d<7*864e5))return false;if(LG.f==="off"&&s.user_id)return false;
+  return!q||(s.full_name||"").toLowerCase().indexOf(q)>=0||String(s.student_number||"").toLowerCase().indexOf(q)>=0||(s.email||"").toLowerCase().indexOf(q)>=0});
+ rows.sort(function(a,b){var x=logWhen(a.user_id),y=logWhen(b.user_id);if(x&&y)return y-x;if(x)return-1;if(y)return 1;return String(a.full_name).localeCompare(String(b.full_name))});
+ el.innerHTML=rows.length?'<div class="fxw"><table class="fxt"><tr><th>Student</th><th>Programme</th><th>Email</th><th>Last login</th><th>Login</th><th></th></tr>'+rows.map(function(s){var d=logWhen(s.user_id);
+  return'<tr><td><div class="lgr">'+logAv(s)+'<div><button class="lnk" data-a="lgview" data-id="'+s.id+'">'+pe(s.full_name)+'</button><br><small class="mute">'+pe(s.student_number)+'</small></div></div></td><td>'+pe(s.programme||"-")+'</td><td>'+pe(s.email||"No email")+'</td><td>'+(d?'<b>'+logFmt(d)+'</b><br><small class="mute">'+logAgo(d)+'</small>':'<span class="mute">'+(LG.ok?"Never logged in":"Not available")+'</span>')+'</td><td><span class="amb '+(s.user_id?"ok":"wait")+'">'+(s.user_id?"Activated":"Not yet")+'</span></td><td><button class="o sm" data-a="lgview" data-id="'+s.id+'">View profile</button></td></tr>'}).join("")+'</table></div>':'<div class="amempty"><b>No students match</b><p class="mute" style="margin:4px 0 0">Try another filter or search.</p></div>';
+ logPhotos()}
+function logModal(x){var old=document.getElementById("lgm");if(old)old.remove();var d=logWhen(x.user_id),v=x.user_id&&LG.map[x.user_id],nm=properName(x.full_name),u=x.photo_path&&LG.ph[x.photo_path],m=document.createElement("div");m.className="lgm";m.id="lgm";
+ var sn=String(x.student_number||"").replace(/-/g,""),
+ f=[["Student number",sn],["Programme",x.programme],["Year started",x.intake_year],["Gender",x.gender],["Date of birth",x.date_of_birth?fd(x.date_of_birth):""],["Email",x.email],["Phone",x.phone],["WhatsApp",x.whatsapp],["Marital status",x.marital_status],["Nationality",x.nationality],["Address",x.address],["Province",x.province],["District",x.district],["Church",x.church],["Admitted",x.admitted_at?fd(x.admitted_at):""],["Times the portal was opened",v&&v.visits?String(v.visits):""]].filter(function(r){return r[1]!==""&&r[1]!=null});
+ m.innerHTML='<div class="lgb"><div class="amhead" style="margin:0 0 10px"><b style="font-size:1.1rem">Student profile</b><button class="o sm" data-lgx="1">Close</button></div>'+
+ '<div class="lgp"><div class="big" id="lgbig" style="background:'+logCol(nm)+'">'+(u?'<img alt="" src="'+pe(u)+'">':pe(logIni(nm)))+'</div><div><h2 style="margin:0 0 6px">'+pe(nm)+'</h2><div class="amsub"><span class="amchip">'+pe(sn)+'</span>'+(x.programme?'<span class="amchip">'+pe(x.programme)+'</span>':"")+'<span class="amb '+(x.user_id?"ok":"wait")+'">'+(x.user_id?"Login activated":"Login not activated")+'</span></div>'+(x.photo_path?"":'<p class="mute" style="margin:8px 0 0">No profile picture uploaded yet.</p>')+'</div></div>'+
+ '<div class="amst" style="margin-bottom:12px"><small>Last login</small><b>'+(d?logFmt(d)+' ('+logAgo(d)+')':(LG.ok?"Never logged in":"Not available"))+'</b></div>'+
+ '<table class="lgt">'+f.map(function(r){return'<tr><td>'+pe(r[0])+'</td><td style="white-space:pre-wrap">'+pe(r[1])+'</td></tr>'}).join("")+'</table></div>';
+ document.body.appendChild(m);m.onclick=function(e){if(e.target===m||(e.target.getAttribute&&e.target.getAttribute("data-lgx")))m.remove()};
+ if(x.photo_path&&!u)sb.storage.from("student-photos").createSignedUrl(x.photo_path,3600).then(function(r){if(r.data&&r.data.signedUrl){LG.ph[x.photo_path]=r.data.signedUrl;var b=document.getElementById("lgbig");if(b)b.innerHTML='<img alt="" src="'+pe(r.data.signedUrl)+'">'}}).catch(function(){})}
 var V={
 tl:function(){return Promise.all([rest("timeline_posts?select=*&order=pinned.desc,created_at.desc&limit=60"),rest("timeline_comments?select=post_id"),rest("timeline_reactions?select=post_id")]).then(function(r){
  var ps=r[0]||[],cc={},rr={};(r[1]||[]).forEach(function(x){cc[x.post_id]=(cc[x.post_id]||0)+1});(r[2]||[]).forEach(function(x){rr[x.post_id]=(rr[x.post_id]||0)+1});TLP={};TLC=null;ps.forEach(function(x){TLP[x.id]=x});
@@ -909,10 +950,14 @@ grsheet:function(){return Promise.all([stu(),rest("bfs_grade_sheets?select=*&id=
 fee:function(){stu().then(function(){
  B.innerHTML='<div class="card"><h3>Record a fee payment</h3><div class="pg"><select id="f_s"><option value="">Student…</option>'+ST.map(function(s){return'<option value="'+s.id+'">'+pe(s.full_name+" ("+s.student_number+")")+"</option>"}).join("")+'</select><select id="f_i"><option value="id_card">ID card (K100)</option><option value="tshirt">T-shirt (K200)</option><option value="graduation">Graduation fee</option></select><input id="f_r" placeholder="Reference (optional)"><input id="f_a" type="number" min="1" placeholder="Amount (graduation only)"></div><p><button data-a="feesave">Record payment</button></p><div id="pnote" class="msg" hidden></div><div id="f_l"></div></div>';
  document.getElementById("f_s").onchange=feeList})},
-log:function(){stu().then(function(){
- var n=ST.filter(function(s){return s.user_id}).length;
- B.innerHTML='<div class="card"><h3>Student logins</h3><p>Students log in at <b>student.html</b> with their student number (or email) and the temporary password. They are then made to choose their own password. No login needs to be created here.</p><p class="mute">'+n+" of "+ST.length+' admitted students have activated their login. A student needs an email on their record.</p></div><div class="card"><table><tr><th>Student</th><th>Email</th><th>Login</th></tr>'+
- ST.map(function(s){return"<tr><td>"+pe(s.full_name)+"<br><small class=mute>"+pe(s.student_number)+"</small></td><td>"+pe(s.email||"— no email —")+"</td><td>"+(s.user_id?"Activated":"Not yet")+"</td></tr>"}).join("")+"</table></div>"})}};
+log:function(){stu().then(function(){return rest("rpc/bfs_admin_last_logins",{method:"POST",body:"{}"}).then(function(r){LG.ok=true;LG.map={};(r||[]).forEach(function(x){LG.map[x.user_id]=x})}).catch(function(){LG.ok=false;LG.map={}})}).then(function(){
+  var now=Date.now(),act=ST.filter(function(s){return s.user_id}).length,wk=ST.filter(function(s){var d=logWhen(s.user_id);return d&&now-d<7*864e5}).length,nv=ST.filter(function(s){return!logWhen(s.user_id)}).length;
+  B.innerHTML='<div class="amhead"><div><h2>Student logins</h2><p class="mute" style="margin:0">Students log in at <b>student.html</b> with their student number (or email) and the temporary password, and are then asked to choose their own password. No login needs to be created here. A student needs an email on their record. Click a student to see their profile and picture.</p></div></div>'+
+  (LG.ok?"":'<div class="msg err">Last login times are not set up yet. Run <b>activity-setup.sql</b> once in the Supabase SQL Editor, then refresh this page.</div>')+
+  '<div class="amstats">'+[["Admitted students",ST.length],["Activated login",act],["Logged in this week",LG.ok?wk:"-"],["Never logged in",LG.ok?nv:"-"]].map(function(x){return'<div class="amst"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("")+'</div>'+
+  '<div class="row"><input id="lg_q" placeholder="Search by name, student number or email" style="max-width:360px"></div>'+
+  '<div class="amseg lgseg">'+[["all","All"],["week","Logged in this week"],["never","Never logged in"],["off","Not activated"]].map(function(x){return'<button class="o'+(LG.f===x[0]?" on":"")+'" data-a="lgf" data-id="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="lg_list"></div>';
+  var q=document.getElementById("lg_q");q.value=LG.q;q.oninput=function(){LG.q=this.value;logList()};logList()})}};
 function audLbl(p){return p==="Certificate"?"Certificate students only":p==="Advanced Certificate"?"Advanced Certificate students only":"All students"}
 function lesList(){var l=document.getElementById("l_l");if(!l||!LCUR)return;
  rest("bfs_lessons?select=*&course_id=eq."+LCUR+"&order=sort.asc,created_at.asc").then(function(x){x=x||[];
@@ -1422,6 +1467,8 @@ function amPaperFor(i,key){var id=i||AM.id;if(!id)return;
 /* ---------- actions ---------- */
 Object.assign(A,{
 amback:function(){AM.page="list";AM.form=null;amList()},
+lgf:function(f){LG.f=f||"all";[].forEach.call(document.querySelectorAll(".lgseg button"),function(b){b.classList.toggle("on",b.getAttribute("data-id")===LG.f)});logList()},
+lgview:function(id){var x=ST.filter(function(y){return y.id===id})[0];if(!x)return;rest("students?select=*&id=eq."+id).then(function(r){var f=(r||[])[0];logModal(f?Object.assign({},x,f):x)}).catch(function(){logModal(x)})},
 amnewtoggle:function(){AM.newOpen=!AM.newOpen;amListDraw()},amfilter:function(f){AM.f=f||"all";amListDraw()},
 amtab:function(t){AM.tab=t;["det","qs","time"].forEach(function(k){var e=amById("am_s_"+k);if(e)e.hidden=k!==t});[].forEach.call(document.querySelectorAll(".amtb button"),function(b){b.classList.toggle("on",b.getAttribute("data-id")===t)})},
 amqnew:function(){AM.form="new";amQRefresh()},amqsave2:function(){A.amqsave("more")},
@@ -1491,6 +1538,36 @@ B.addEventListener("input",function(e){if(!e.target.classList||!e.target.classLi
 function go(v){cur=v;if(v!=="asm")AM.page="list";if(v!=="les")LCUR=null;if(v!=="gr")GCUR=null;[].forEach.call(document.querySelectorAll("#ptabs button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});B.innerHTML="<p class=mute>Loading…</p>";V[v]()}
 document.getElementById("ptabs").onclick=function(e){var v=e.target.getAttribute("data-v");if(v)go(v)};
 B.onclick=function(e){var a=e.target.getAttribute("data-a");if(a&&A[a])A[a](e.target.getAttribute("data-id"))};
+/* ---------- notifications bell ---------- */
+var NT={items:[],seen:0,ok:true,first:true,top:0,busy:false,k:0},
+NE={like:"\uD83D\uDC4D",love:"\u2764\uFE0F",care:"\uD83E\uDD70",sad:"\uD83D\uDE22",laugh:"\uD83D\uDE06",amen:"\uD83D\uDE4F",praise:"\uD83D\uDE4C"},
+NV={like:"liked",love:"loved",care:"reacted with care to",sad:"reacted with sad to",laugh:"laughed at",amen:"said Amen to",praise:"praised"};
+try{var nsv=localStorage.getItem("bfs_nt_seen");NT.seen=nsv?Number(nsv):0}catch(e){}
+function ntVerb(x){return x.kind==="reaction"?(NV[x.detail]||"reacted to")+" your post":x.kind==="reply"?"replied to a comment on your post":"commented on your post"}
+function ntAgo(t){var s=Math.floor((Date.now()-t)/1000);if(s<60)return"Just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";if(s<604800)return Math.floor(s/86400)+" d ago";return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function ntPanel(){var p=document.getElementById("bellp");if(!p)return;
+ p.innerHTML='<div class="bph"><b>Notifications</b><button class="o sm" data-nt="read">Mark all as read</button></div>'+(!NT.ok?'<div class="msg err" style="margin:10px">Notifications are not set up yet. Run <b>activity-setup.sql</b> once in the Supabase SQL Editor.</div>':NT.items.length?NT.items.map(function(x){
+  return'<div class="bi'+(x.t>NT.seen?" new":"")+'" data-nt="open"><span class="e">'+(x.kind==="reaction"?(NE[x.detail]||"\uD83D\uDC4D"):"\uD83D\uDCAC")+'</span><div><div><b>'+pe(x.name)+'</b> '+pe(ntVerb(x))+'</div>'+(x.kind!=="reaction"&&x.detail?'<small>\u201C'+pe(String(x.detail).slice(0,120))+'\u201D</small>':"")+(x.post_title?'<small>On: '+pe(x.post_title)+'</small>':"")+'<small>'+ntAgo(x.t)+'</small></div></div>'}).join(""):'<p class="mute" style="padding:14px">No reactions or comments yet.</p>')}
+function ntPaint(){var b=document.getElementById("bell"),app=document.getElementById("app");if(!b)return;b.hidden=!app||app.hidden;
+ var u=NT.items.filter(function(x){return x.t>NT.seen}).length,bn=document.getElementById("bellN");if(bn){bn.hidden=!u;bn.textContent=u>9?"9+":String(u)}
+ var p=document.getElementById("bellp");if(p&&!p.hidden)ntPanel()}
+function ntRead(){var m=NT.seen;NT.items.forEach(function(x){if(x.t>m)m=x.t});NT.seen=Math.max(m,Date.now()-1);try{localStorage.setItem("bfs_nt_seen",String(NT.seen))}catch(e){}ntPaint()}
+function ntToast(t){var d=document.createElement("div");d.className="ntt";d.textContent=t;d.onclick=function(){d.remove();var p=document.getElementById("bellp");if(p){p.hidden=false;ntPanel()}};document.body.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove()},7000)}
+function ntFetch(){var app=document.getElementById("app");if(!app||app.hidden||NT.busy)return;NT.busy=true;
+ rest("rpc/bfs_admin_activity",{method:"POST",body:JSON.stringify({p_since:new Date(Date.now()-30*864e5).toISOString(),p_limit:60})}).then(function(r){
+  NT.ok=true;var l=(r||[]).map(function(x){x.t=new Date(x.created_at).getTime();x.name=properName(x.name||"A student");return x}).filter(function(x){return isFinite(x.t)});
+  if(NT.first&&!NT.seen){NT.seen=Date.now();try{localStorage.setItem("bfs_nt_seen",String(NT.seen))}catch(e){}}
+  var fresh=l.filter(function(x){return x.t>NT.seen&&x.t>NT.top});
+  if(!NT.first&&fresh.length)ntToast(fresh.length===1?fresh[0].name+" "+ntVerb(fresh[0]):fresh.length+" new reactions and comments on your posts");
+  NT.top=l.length?l[0].t:NT.top;NT.items=l;NT.first=false;NT.busy=false;ntPaint()}).catch(function(){NT.busy=false;NT.ok=false;NT.first=false;ntPaint()})}
+function openTl(){var tb=document.querySelector('.tabs [data-t="portal"]');if(tb)tb.click();setTimeout(function(){go("tl")},80)}
+document.addEventListener("click",function(e){var t=e.target,bell=document.getElementById("bell"),p=document.getElementById("bellp");
+ if(bell&&bell.contains(t)){p.hidden=!p.hidden;if(!p.hidden){ntPanel();ntFetch()}return}
+ var a=t.closest?t.closest("[data-nt]"):null;
+ if(a&&p&&p.contains(a)){var k=a.getAttribute("data-nt");if(k==="read")ntRead();else if(k==="open"){p.hidden=true;ntRead();openTl()}return}
+ if(p&&!p.hidden&&!p.contains(t))p.hidden=true});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var p=document.getElementById("bellp");if(p)p.hidden=true;var m=document.getElementById("lgm");if(m)m.remove()});
+setInterval(function(){NT.k++;ntPaint();if(NT.first||NT.k%9===0)ntFetch()},5000);
 window.bfsPortal=function(){ST=[];go(cur)};
 })();
 </script>
