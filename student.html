@@ -3,6 +3,7 @@
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Students Portal | Born For Service School of Ministry</title>
+<meta name="claude:search" content="Students Portal for Born For Service School of Ministry where students sign in to see lessons, assessments, grades and announcements.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -683,7 +684,7 @@ function load(){show("vApp");try{sb.rpc("bfs_touch_login").then(function(){},fun
  Promise.all([sb.from("receipts").select("*"),
   sb.from("bfs_courses").select("*").order("sort"),
   sb.from("bfs_lessons").select("*").order("sort")]).then(function(r){
-  var rc=(r[0].data||[]).filter(function(x){return!x.deleted_at});RCL=rc;(function(){var mp=me.programme,cs=(r[1].data||[]).filter(function(c){var g=c.programme||"all";return c.visible!==false&&(g==="all"||g===mp)}),ok={};cs.forEach(function(c){ok[c.id]=1});renderLessons(cs,(r[2].data||[]).filter(function(l){return ok[l.course_id]}))})();
+  var rc=(r[0].data||[]).filter(function(x){return!x.deleted_at});RCL=rc;(function(){var mp=me.programme,cs=(r[1].data||[]).filter(function(c){var g=c.programme||"all";return c.visible!==false&&(g==="all"||g===mp)}),ok={};cs.forEach(function(c){ok[c.id]=1});renderLessons(cs,(r[2].data||[]).filter(function(l){return ok[l.course_id]&&l.visible!==false}))})();
   paintPay(rc);loadGrades();startPay()
 })}
 

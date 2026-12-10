@@ -141,10 +141,15 @@ button.dg{color:#B3261E;border-color:#B3261E;background:#fff}
 .bi{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}.bi.new{background:#F1FAF8}
 .bi .e{flex:0 0 34px;height:34px;border-radius:50%;background:var(--alt);display:flex;align-items:center;justify-content:center;font-size:1.1rem}.bi small{display:block;color:var(--mute)}
 .ntt{position:fixed;right:14px;bottom:14px;background:var(--head);color:#fff;padding:10px 14px;border-radius:8px;z-index:160;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+#pf{position:fixed;inset:0;z-index:70;background:#F4F7F7;overflow:auto;padding:16px}.pfc{max-width:520px;margin:18px auto;background:#fff;border:1px solid var(--line);border-top:6px solid var(--teal);border-radius:6px;padding:24px}
+.av{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--alt);color:var(--head);font-weight:700;font-size:.78rem;overflow:hidden;vertical-align:middle;flex:none}.av img{width:100%;height:100%;object-fit:cover}.av.big{width:96px;height:96px;font-size:1.6rem}
+#me{display:inline-flex;align-items:center;gap:7px}.tm{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.tm>div{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff}.tm small{display:block;color:var(--mute)}
+.lgt{width:100%;border-collapse:collapse}.lgt td,.lgt th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.lgt .w{white-space:nowrap}
 </style>
+<meta name="claude:search" content="Administrator portal for Born For Service School of Ministry. Admins sign in, manage applications, students, receipts, lessons and the Students Portal, and see an activity log of admin changes.">
 </head>
 <body>
-<header><div class="wrap"><b>Born For Service: Admin</b><span style="flex:1"></span><button class="o" id="bell" hidden aria-label="Notifications" title="Notifications">&#128276;<span id="bellN" class="bn" hidden></span></button> <button class="o" id="out" hidden>Sign out</button></div></header>
+<header><div class="wrap"><b>Born For Service: Admin</b><span style="flex:1"></span><button class="o" id="bell" hidden aria-label="Notifications" title="Notifications">&#128276;<span id="bellN" class="bn" hidden></span></button> <button class="o" id="me" hidden title="My profile"></button> <button class="o" id="out" hidden>Sign out</button></div></header>
 <div id="bellp" class="bellp" hidden></div>
 <div class="wrap">
 
@@ -159,7 +164,7 @@ button.dg{color:#B3261E;border-color:#B3261E;background:#fff}
 </div>
 
 <div id="app" hidden>
-  <div class="tabs"><button class="on" data-t="apps">Applications</button><button data-t="reg">Registrations<span id="gbadge"></span></button><button data-t="stu">Students</button><button data-t="fin">Students Financial Records</button><button data-t="rec">Receipts</button><button data-t="portal">Portal</button><button data-t="bin" title="Recycle bin" aria-label="Recycle bin" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg><span id="bbadge"></span></button></div>
+  <div class="tabs"><button class="on" data-t="apps">Applications</button><button data-t="reg">Registrations<span id="gbadge"></span></button><button data-t="stu">Students</button><button data-t="fin">Students Financial Records</button><button data-t="rec">Receipts</button><button data-t="portal">Portal</button><button data-t="alog">Activity log</button><button data-t="bin" title="Recycle bin" aria-label="Recycle bin" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg><span id="bbadge"></span></button></div>
 
   <section id="portal" hidden>
     <style>.cr2{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cr2 .t{flex:1;min-width:200px}.cr2 small{display:block}.pt2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pt2 button{background:#fff;color:var(--ink);border-color:var(--line)}.pt2 button.on{background:var(--head);color:#fff;border-color:var(--head)}#pbody table{width:100%;border-collapse:collapse}#pbody th,#pbody td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:.92rem}#pbody td input{padding:6px;max-width:110px}.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px} .pbar{height:16px;border-radius:9px;background:#DDE5E3;overflow:hidden;margin:8px 0 4px} .pbar i{display:block;height:100%;width:0;background:var(--teal);transition:width .15s}</style>
@@ -192,6 +197,8 @@ button.dg{color:#B3261E;border-color:#B3261E;background:#fff}
     <div id="list"></div>
   </section>
 
+  <section id="alog" hidden></section>
+
   <section id="fin" hidden><div id="finb"></div></section>
 
   <section id="rec" hidden>
@@ -217,6 +224,13 @@ button.dg{color:#B3261E;border-color:#B3261E;background:#fff}
 </div>
 
 <div id="toast" hidden></div>
+<div id="pf" hidden><div class="pfc"><h1 id="pft">My profile</h1><p class="mute" id="pfs"></p><div class="msg err" id="pfm" hidden></div>
+<div class="row" style="gap:16px;align-items:center"><div id="pfav"></div><div><input type="file" id="pff" accept="image/*" hidden><button type="button" class="o" id="pfb">Choose profile picture</button><br><small class="mute">Optional. A clear, square photo works best.</small></div></div>
+<label for="pfn">Full names</label><input id="pfn" maxlength="80" autocomplete="name" placeholder="First name and surname">
+<label for="pfp">Position</label><input id="pfp" maxlength="60" placeholder="For example Administrator, Registrar, Finance Officer">
+<label for="pfh">Phone or WhatsApp (optional)</label><input id="pfh" type="tel" maxlength="30">
+<label for="pfe">Email (used to sign in)</label><input id="pfe" disabled>
+<p><button id="pfsv">Save and continue</button> <button class="o" id="pfx" type="button">Cancel</button> <button class="o" id="pfo" type="button">Sign out</button></p></div></div>
 <div id="sd" hidden><div class="lbar" style="max-width:640px"><button class="o" id="sdclose">Close</button></div><div class="paper" id="sdt"></div></div>
 
 <div id="lw" hidden><div class="lbar"><button id="lprint">Print or save as PDF</button><button class="o" id="lclose">Close</button></div><div class="paper" id="lt"></div></div>
@@ -267,14 +281,14 @@ function makeClient(){
       select:function(c){q.cols=c||"*";if(q.m==="POST"||q.m==="PATCH"||q.m==="DELETE")q.rep=true;return b},
       order:function(c,o){q.ord=c+"."+(o&&o.ascending===false?"desc":"asc");return b},
       eq:function(c,v){q.f.push(c+"=eq."+encodeURIComponent(v));return b},
-      single:function(){q.one=true;return b},
+      single:function(){q.one=true;return b},limit:function(n){q.lim=n;return b},
       insert:function(r){q.m="POST";q.body=r;return b},
       update:function(r){q.m="PATCH";q.body=r;return b},
       delete:function(){q.m="DELETE";return b},
-      then:function(ok,no){var p=[];if(q.m==="GET"){p.push("select="+encodeURIComponent(q.cols));if(q.ord)p.push("order="+q.ord)}
+      then:function(ok,no){var p=[];if(q.m==="GET"){p.push("select="+encodeURIComponent(q.cols));if(q.ord)p.push("order="+q.ord);if(q.lim)p.push("limit="+q.lim)}
         p=p.concat(q.f);var h={};if(q.body)h["Content-Type"]="application/json";
         if(q.m==="POST"||q.rep)h.Prefer="return=representation";if(q.one)h.Accept="application/vnd.pgrst.object+json";
-        return api("/rest/v1/"+name+(p.length?"?"+p.join("&"):""),{method:q.m,headers:h,body:q.body?JSON.stringify(q.body):undefined}).then(ok,no)}};
+        return api("/rest/v1/"+name+(p.length?"?"+p.join("&"):""),{method:q.m,headers:h,body:q.body?JSON.stringify(q.body):undefined}).then(function(r){if(window.bfsHook)bfsHook(name,q.m,q.body,q.f.join("&"),r.error?null:r.data,r.error);return r}).then(ok,no)}};
     return b}
   var storage={from:function(bucket){return{remove:function(path){return api("/storage/v1/object/"+bucket+"/"+path,{method:"DELETE"})},createSignedUrl:function(path,secs){return api("/storage/v1/object/sign/"+bucket+"/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({expiresIn:secs})}).then(function(r){if(r.error)return r;return{data:{signedUrl:BFS_URL+"/storage/v1"+r.data.signedURL},error:null}})}}}};
   return{auth:auth,from:from,storage:storage}}
@@ -449,7 +463,7 @@ $("lf").addEventListener("submit",function(e){e.preventDefault();
   }).catch(function(){show("lmsg","Could not connect. Please check your internet connection and try again.",1)})
 });
 window.addEventListener("error",function(ev){if(!$("login").hidden)show("lmsg","Something went wrong. Please refresh the page and try again.",1)});
-$("out").onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+$("out").onclick=function(){bfsOut()};
 
 function backToLogin(msg){$("app").hidden=true;$("out").hidden=true;$("login").hidden=false;show("lmsg",msg,1);if(sb)sb.auth.signOut()}
 function bfsFixNames(){if(window.__nmFixed)return;window.__nmFixed=1;
@@ -460,8 +474,8 @@ function enter(){
   sb.from("admins").select("user_id").then(function(r){
     if(r.error){backToLogin("Something went wrong. Please try again.");return}
     if(!r.data||!r.data.length){backToLogin("Email or password is not correct.");return}
-    $("login").hidden=true;$("app").hidden=false;$("out").hidden=false;show("lmsg","");
-    loadApps().then(loadReceipts).then(loadStudents).then(bfsFixNames)
+    bfsGate(function(){$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;show("lmsg","");
+    loadApps().then(loadReceipts).then(loadStudents).then(bfsFixNames)})
   }).catch(function(){backToLogin("Could not connect. Please check your internet connection and try again.")})
 }
 function loadApps(){
@@ -854,6 +868,72 @@ $("finb").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.ge
 $("finb").addEventListener("input",function(e){if(e.target.id==="fxq"){FIN.q=e.target.value;finList()}});
 $("finb").addEventListener("change",function(e){if(e.target.id==="fxp"){FIN.prog=e.target.value;finList()}else if(e.target.id==="fxt"){FIN.type=e.target.value;FIN.pst="all";finList()}});
 
+
+/* ===== Admin profiles, activity log ===== */
+var ME={},NAMES={},AVU={},LOGD=[],TEAM=[],PFB=null,PFP=null,PFG=null;
+var TN={applications:"application",students:"student record",receipts:"receipt",bfs_courses:"course",bfs_lessons:"lesson",bfs_assessments:"assessment",bfs_questions:"assessment question",bfs_grade_sheets:"grade sheet"};
+function ini(n){return String(n||"?").trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join("")||"?"}
+function avH(n,ph,c){return'<span class="av '+(c||"")+'"'+(ph?' data-ph="'+esc(ph)+'"':"")+'>'+esc(ini(n))+'</span>'}
+function fillAv(root){[].forEach.call((root||document).querySelectorAll("[data-ph]"),function(s){var p=s.getAttribute("data-ph");s.removeAttribute("data-ph");
+ (AVU[p]?Promise.resolve(AVU[p]):sb.storage.from("admin-photos").createSignedUrl(p,3600).then(function(r){return r.data&&r.data.signedUrl?(AVU[p]=r.data.signedUrl):null})).then(function(u){if(u)s.innerHTML='<img alt="" src="'+u+'">'})})}
+function logAct(a,d){if(!ME.id||ME.nop)return Promise.resolve();var p=ME.p||{};
+ return Promise.resolve(sb.from("admin_log").insert({admin_id:ME.id,admin_email:ME.email,admin_name:p.full_name||null,action:a,detail:String(d||"").slice(0,300)||null})).catch(function(){})}
+function logDesc(b){var o=[];Object.keys(b).forEach(function(k){var v=b[k];
+ if(k==="status")o.push("status: "+v);else if(k==="visible")o.push(v?"shown to students":"hidden from students");else if(k==="published")o.push(v?"published":"unpublished");
+ else if(k==="deleted_at")o.push(v?"moved to Recycle bin":"restored from Recycle bin");else if(k==="letter_emailed_at"||k==="emailed_at")o.push("emailed to student");
+ else if(k==="updated_at"||k==="published_at")return;else if(v==null||typeof v==="object"||String(v).length>40)o.push(k.replace(/_/g," "));else o.push(k.replace(/_/g," ")+": "+v)});return o.join(", ")}
+window.bfsHook=function(t,m,b,f,j){
+ if(m==="GET"){(Array.isArray(j)?j:(j?[j]:[])).forEach(function(x){if(x&&x.id){var n=x.title||x.full_name||x.student_name;if(n)NAMES[x.id]=n}});return}
+ if(!ME.id||ME.nop||t==="admin_log"||t==="admin_profiles")return;
+ if(typeof b==="string"){try{b=JSON.parse(b)}catch(e){b={}}}if(Array.isArray(b))b=b[0]||{};b=b||{};
+ var k=Object.keys(b);if(m==="PATCH"&&k.length===1&&(k[0]==="full_name"||k[0]==="student_name"))return;if(t==="students"&&m==="POST"&&b.source==="application")return;
+ var id=(String(f||"").match(/id=eq\.([^&]+)/)||[])[1],what=TN[t]||t.replace(/^bfs_/,"").replace(/_/g," "),all=/not\.is\.null/.test(f||"")?" (all)":"",
+ name=b.title||b.full_name||b.student_name||(id&&NAMES[id])||"",verb=m==="POST"?"Added":m==="DELETE"?"Deleted":"Updated";
+ logAct(verb+" "+what+all,[name,m==="PATCH"?logDesc(b):""].filter(Boolean).join(" · "))};
+function bfsGate(go){sb.auth.getSession().then(function(r){var t=r.data&&r.data.session&&r.data.session.access_token;if(!t)return go();
+ var c=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));ME={id:c.sub,email:c.email||""};
+ sb.from("admin_profiles").select("*").eq("user_id",ME.id).then(function(q){
+  if(q.error){ME.nop=1;go();toast("Admin profiles are not set up yet. Run admin-profiles.sql once in the Supabase SQL Editor.",1);return}
+  var p=(q.data||[])[0];if(!p||!p.full_name||!p.position){openPf(p,true,go);return}
+  setMe(p);try{if(!sessionStorage.bfs_si){sessionStorage.bfs_si=1;logAct("Signed in","")}}catch(e){}go()})}).catch(function(){go()})}
+function bfsOut(){try{sessionStorage.removeItem("bfs_si")}catch(e){}
+ (ME.id&&!ME.nop?logAct("Signed out",""):Promise.resolve()).then(function(){return sb.auth.signOut()}).then(function(){location.reload()})}
+function setMe(p){ME.p=p;var b=$("me");b.hidden=false;b.innerHTML=avH(p.full_name,p.photo_path)+'<span>'+esc(String(p.full_name).split(" ")[0])+'</span>';fillAv(b)}
+$("me").onclick=function(){openPf(ME.p,false)};
+function openPf(p,force,go){p=p||{};PFP=p;PFG=go||null;PFB=null;$("pf").hidden=false;$("pft").textContent=force?"Set up your administrator profile":"My profile";
+ $("pfs").textContent=force?"Welcome. Before you continue, please tell us who you are. Your name and position appear in the activity log beside every change you make.":"Your details are shown to the other administrators in the activity log.";
+ $("pfn").value=p.full_name||"";$("pfp").value=p.position||"";$("pfh").value=p.phone||"";$("pfe").value=ME.email||"";$("pfx").hidden=!!force;$("pfm").hidden=true;$("pfsv").disabled=false;
+ $("pfav").innerHTML=avH(p.full_name,p.photo_path,"big");fillAv($("pfav"))}
+$("pfx").onclick=function(){$("pf").hidden=true};$("pfo").onclick=function(){bfsOut()};$("pfb").onclick=function(){$("pff").click()};
+$("pff").onchange=function(){var f=this.files[0];if(!f)return;var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var m=Math.min(im.width,im.height),S=Math.min(320,m),c=document.createElement("canvas");c.width=c.height=S;
+ c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);c.toBlob(function(b){PFB=b;$("pfav").innerHTML='<span class="av big"><img alt="" src="'+URL.createObjectURL(b)+'"></span>'},"image/jpeg",.85)};im.onerror=function(){$("pfm").hidden=false;$("pfm").textContent="That file is not a picture."};im.src=u};
+function upPhoto(blob){return sb.auth.getSession().then(function(r){var path=ME.id+"/"+Date.now()+".jpg";
+ return fetch(BFS_URL+"/storage/v1/object/admin-photos/"+path,{method:"POST",headers:{apikey:BFS_KEY,Authorization:"Bearer "+r.data.session.access_token,"Content-Type":"image/jpeg"},body:blob}).then(function(x){if(!x.ok)throw new Error("photo");return path})})}
+$("pfsv").onclick=function(){var n=properName($("pfn").value),ps=$("pfp").value.trim(),m=$("pfm"),btn=this;
+ if(n.split(" ").length<2||!ps){m.hidden=false;m.textContent="Please enter your full names (first name and surname) and your position.";return}
+ btn.disabled=true;
+ (PFB?upPhoto(PFB).catch(function(){toast("Your picture could not be uploaded, so your details were saved without it.",1);return null}):Promise.resolve(null)).then(function(path){
+  var row={full_name:n,position:ps,phone:$("pfh").value.trim()||null,updated_at:new Date().toISOString()};if(path)row.photo_path=path;var isNew=!PFP||!PFP.user_id;
+  return (isNew?sb.from("admin_profiles").insert(Object.assign({user_id:ME.id,email:ME.email},row)):sb.from("admin_profiles").update(row).eq("user_id",ME.id)).then(function(r){
+   btn.disabled=false;if(r.error){m.hidden=false;m.textContent="Could not save your profile. Run admin-profiles.sql in the Supabase SQL Editor, then try again.";return}
+   ME.nop=0;setMe(Object.assign({},PFP,row,{user_id:ME.id,email:ME.email}));$("pf").hidden=true;
+   logAct(isNew?"Created their admin profile":"Updated their admin profile",n+" · "+ps);if(PFG){var g=PFG;PFG=null;g()}})})};
+function renderLog(){var el=$("alog");el.innerHTML='<p class="mute">Loading...</p>';
+ Promise.all([sb.from("admin_log").select("*").order("created_at",{ascending:false}).limit(500),sb.from("admin_profiles").select("*")]).then(function(r){
+  if(r[0].error){el.innerHTML='<div class="msg err">The activity log is not set up yet. Run admin-profiles.sql once in the Supabase SQL Editor, then refresh this page.</div>';return}
+  LOGD=r[0].data||[];TEAM=r[1].data||[];drawLog(true)})}
+function drawLog(first){var el=$("alog"),f=first?"":($("lgf")||{}).value||"",q=first?"":(($("lgq")||{}).value||"").toLowerCase(),em={};
+ LOGD.forEach(function(x){em[x.admin_email]=1});TEAM.forEach(function(x){em[x.email]=1});
+ var rows=LOGD.filter(function(x){return(!f||x.admin_email===f)&&(!q||[x.action,x.detail,x.admin_name,x.admin_email].join(" ").toLowerCase().indexOf(q)>=0)});
+ var T=function(d){return new Date(d).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lusaka"})};
+ el.innerHTML='<h2>Admin activity log</h2><p class="mute">Every change made in this portal is recorded here with the administrator who made it. Entries cannot be edited or deleted.</p>'
+ +'<h3>Administrators</h3><div class="tm">'+(TEAM.length?TEAM.map(function(p){return'<div>'+avH(p.full_name,p.photo_path)+'<span><b>'+esc(p.full_name)+'</b><small>'+esc(p.position||"")+' &middot; '+esc(p.email||"")+'</small></span></div>'}).join(""):'<span class="mute">No profiles yet.</span>')+'</div>'
+ +'<div class="row"><select id="lgf" style="width:auto"><option value="">All administrators</option>'+Object.keys(em).sort().map(function(e){return'<option value="'+esc(e)+'"'+(e===f?" selected":"")+'>'+esc(e)+'</option>'}).join("")+'</select><input id="lgq" placeholder="Search the log" value="'+esc(q)+'" style="max-width:260px"><span class="mute">'+rows.length+' of '+LOGD.length+' (latest 500)</span></div>'
+ +(rows.length?'<div style="overflow-x:auto"><table class="lgt"><tr><th>When</th><th>Administrator</th><th>Activity</th></tr>'+rows.map(function(x){var p=TEAM.filter(function(t){return t.user_id===x.admin_id})[0]||{};
+  return'<tr><td class="w">'+T(x.created_at)+'</td><td>'+avH(x.admin_name||p.full_name||x.admin_email,p.photo_path)+' <b>'+esc(x.admin_name||p.full_name||"")+'</b><br><small class="mute">'+esc(x.admin_email||"")+'</small></td><td><b>'+esc(x.action)+'</b>'+(x.detail?'<br><small class="mute">'+esc(x.detail)+'</small>':"")+'</td></tr>'}).join("")+'</table></div>':'<p class="mute">Nothing recorded yet.</p>');
+ fillAv(el);$("lgf").onchange=function(){drawLog()};var qi=$("lgq");qi.oninput=function(){drawLog();var n=$("lgq");n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");$("alog").hidden=t!=="alog";if(t==="alog")renderLog()})});
+
 init();
 </script>
 <script>
@@ -864,12 +944,13 @@ var fd=function(d){return d?new Date(d).toLocaleDateString("en-GB",{day:"numeric
 function tok(){return sb.auth.getSession().then(function(r){return r.data.session.access_token})}
 function call(url,o){return tok().then(function(t){o.headers=Object.assign({apikey:BFS_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},o.headers||{});
  return fetch(url,o).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.error||j.message))||x||r.statusText);return j})})})}
-function rest(p,o){return call(BFS_URL+"/rest/v1/"+p,o||{})}
+function rest(p,o){o=o||{};var m=(o.method||"GET").toUpperCase();return call(BFS_URL+"/rest/v1/"+p,o).then(function(j){if(window.bfsHook){var s=p.split("?");bfsHook(s[0],m,o.body,s[1]||"",j)}return j})}
+function postLes(b){return post("bfs_lessons",Object.assign({visible:false},b)).catch(function(e){if(/visible/i.test(e.message||""))return post("bfs_lessons",b);throw e})}
 function post(p,b,h){return rest(p,{method:"POST",body:JSON.stringify(b),headers:Object.assign({Prefer:"return=minimal"},h||{})})}
 function note(t,e){var m=document.getElementById("pnote");if(m){m.hidden=false;m.className="msg"+(e?" err":"");m.textContent=t}}
 function stu(){return ST.length?Promise.resolve():rest("students?select=id,student_number,full_name,email,programme,user_id,application_id,photo_path&status=eq.verified&order=full_name.asc").then(function(d){ST=(d||[]).map(function(s){s.full_name=properName(s.full_name);return s})})}
 function ass(){return rest("assessments?select=*&order=created_at.desc").then(function(d){AS=d||[]})}
-function visSwitch(c){return'<label class="cvs"><input type="checkbox" data-a="cvis" data-id="'+c.id+'"'+(c.visible!==false?" checked":"")+'><span><b>Show this course to students</b><br><small class="mute">Tick it to show the course and its audio lessons in the students\' portals. Untick it to hide it.</small></span></label>'}
+function visSwitch(c){return'<label class="cvs"><input type="checkbox" data-a="cvis" data-id="'+c.id+'"'+(c.visible!==false?" checked":"")+'><span><b>Show this course to students</b><br><small class="mute">Tick it to show the course in the students\' portals. Its lessons must also be ticked inside the course. Untick it to hide the whole course.</small></span></label>'}
 function cvPaint(i,on){var c=document.getElementById("cv_"+i);
  if(c){c.classList.toggle("on",on);var sm=c.querySelector(".cvt small");if(sm)sm.textContent=on?"Visible":"Hidden";var ch=c.querySelector(".cvch");if(ch){ch.textContent=on?"Visible to students":"Hidden from students";ch.className="amchip cvch"+(on?" pub":"")}}
  var all=document.querySelectorAll('.cvc input[data-a="cvis"]'),n=document.querySelectorAll('.cvc input[data-a="cvis"]:checked').length,a=document.getElementById("cv_n1"),b=document.getElementById("cv_n2");if(a)a.textContent=n;if(b)b.textContent=all.length-n}
@@ -961,7 +1042,7 @@ log:function(){stu().then(function(){return rest("rpc/bfs_admin_last_logins",{me
 function audLbl(p){return p==="Certificate"?"Certificate students only":p==="Advanced Certificate"?"Advanced Certificate students only":"All students"}
 function lesList(){var l=document.getElementById("l_l");if(!l||!LCUR)return;
  rest("bfs_lessons?select=*&course_id=eq."+LCUR+"&order=sort.asc,created_at.asc").then(function(x){x=x||[];
-  l.innerHTML='<div class="card"><h3 style="margin-top:0">Lessons in this course ('+x.length+')</h3>'+(x.length?"<table><tr><th>#</th><th>Lesson</th><th>Size</th><th></th></tr>"+x.map(function(y,i){return"<tr><td>"+(i+1)+"</td><td>"+pe(y.title)+"</td><td>"+(y.size_bytes?(y.size_bytes/1048576).toFixed(1)+" MB":"")+'</td><td><button data-a="lren" data-id="'+y.id+'">Rename</button> <button data-a="ldel" data-id="'+y.id+'">Delete</button></td></tr>'}).join("")+"</table>":'<p class="mute">No lessons in this course yet. Choose audio files above and click Upload.</p>')+"</div>"})}
+  l.innerHTML='<div class="card"><h3 style="margin-top:0">Lessons in this course ('+x.length+')</h3><p class="mute">Tick a lesson to show it in the students\' portals. New uploads stay hidden until you tick them.</p>'+(x.length?"<table><tr><th>#</th><th>Lesson</th><th>Size</th><th>Show to students</th><th></th></tr>"+x.map(function(y,i){return"<tr><td>"+(i+1)+"</td><td>"+pe(y.title)+"</td><td>"+(y.size_bytes?(y.size_bytes/1048576).toFixed(1)+" MB":"")+'</td><td><label><input type="checkbox" data-a="lvis" data-id="'+y.id+'"'+(y.visible!==false?" checked":"")+'> <small>'+(y.visible!==false?"Visible":"Hidden")+'</small></label></td><td><button data-a="lren" data-id="'+y.id+'">Rename</button> <button data-a="ldel" data-id="'+y.id+'">Delete</button></td></tr>'}).join("")+"</table>":'<p class="mute">No lessons in this course yet. Choose audio files above and click Upload.</p>')+"</div>"})}
 function tlItem(p,cc,rr){var f=[];(p.media||[]).forEach(function(m){f.push((m.kind==="video"?"\uD83C\uDFAC ":m.kind==="image"?"\uD83D\uDDBC ":"\uD83C\uDFA7 ")+pe(m.name||m.kind)+(m.size?" ("+(m.size/1048576).toFixed(1)+" MB)":""))});
  var n=(p.image_paths||[]).length;if(n)f.push("\uD83D\uDDBC "+n+" photo"+(n===1?"":"s"));
  return'<div class="card"><div class="mute">'+fd(p.created_at)+(p.pinned?" \u00B7 \uD83D\uDCCC Pinned":"")+"</div>"+(p.body?'<p style="white-space:pre-wrap">'+pe(p.body)+"</p>":"")+(f.length?'<p class="mute">'+f.join("<br>")+"</p>":"")+
@@ -1067,6 +1148,8 @@ cadd:function(){var t=document.getElementById("c_t").value.trim();if(!t)return n
  var body={title:t,description:document.getElementById("c_d").value.trim()||null,programme:document.getElementById("c_p").value,sort:Math.floor(Date.now()/1000)};
  post("bfs_courses",Object.assign({visible:false},body)).catch(function(e){if(/visible/i.test(e.message||""))return post("bfs_courses",body);throw e}).then(function(){window.LNEW=false;V.les()}).catch(function(e){note(e.message,1)})},
 cnew:function(){window.LNEW=!window.LNEW;V.les()},
+lvis:function(i){var el=document.querySelector('[data-a="lvis"][data-id="'+i+'"]');if(!el)return;var on=el.checked;
+ rest("bfs_lessons?id=eq."+i,{method:"PATCH",body:JSON.stringify({visible:on})}).then(function(){var s=el.parentNode.querySelector("small");if(s)s.textContent=on?"Visible":"Hidden";note(on?"The lesson is now visible to students.":"The lesson is now hidden from students.")}).catch(function(e){el.checked=!on;note("Could not change this. Run admin-profiles.sql in the Supabase SQL Editor, then try again. ("+e.message+")",1)})},
 cvis:function(i){var el=document.querySelector('[data-a="cvis"][data-id="'+i+'"]');if(!el)return;var on=el.checked;
  rest("bfs_courses?id=eq."+i,{method:"PATCH",body:JSON.stringify({visible:on})}).then(function(){[].forEach.call(document.querySelectorAll('[data-a="cvis"][data-id="'+i+'"]'),function(x){x.checked=on});cvPaint(i,on);note(on?"The course is now visible to students.":"The course is now hidden from students.")}).catch(function(e){el.checked=!on;note("Could not change this. Run courses-visibility.sql in the Supabase SQL Editor, then try again. ("+e.message+")",1)})},
 cshowall:function(){if(!confirm("Show ALL courses to students?"))return;rest("bfs_courses?id=not.is.null",{method:"PATCH",body:JSON.stringify({visible:true})}).then(V.les).catch(function(e){note(e.message,1)})},
@@ -1119,7 +1202,7 @@ lup:function(){var c=LCUR,inp=document.getElementById("l_f"),fs=[].slice.call(in
  var p=Promise.resolve();
  fs.forEach(function(f,i){p=p.then(function(){show(i,f,0);var path=c+"/"+Date.now()+"-"+f.name.replace(/[^A-Za-z0-9._-]/g,"_");
   return tok().then(function(k){return put(f,path,k,i)}).then(function(){sent+=f.size;
-   return post("bfs_lessons",{course_id:c,title:f.name.replace(/\.[^.]+$/,"").replace(/_+/g," "),file_path:path,file_name:f.name,size_bytes:f.size,sort:base+i})}).then(function(){done++})})});
+   return postLes({course_id:c,title:f.name.replace(/\.[^.]+$/,"").replace(/_+/g," "),file_path:path,file_name:f.name,size_bytes:f.size,sort:base+i})}).then(function(){done++})})});
  function finish(){btn.disabled=false;inp.disabled=false}
  p.then(function(){bar.style.width="100%";tx.textContent="Upload complete. Refreshing the lessons...";inp.value="";
   return rest("bfs_lessons?select=id&course_id=eq."+c).then(function(){lesList();note("Uploaded "+done+" lesson"+(done===1?"":"s")+" successfully.");finish();
