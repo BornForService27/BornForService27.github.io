@@ -78,6 +78,7 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:3px;fon
 .pi{display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:start}.pi th{width:150px;color:var(--mute);font-weight:500}
 .stat{border:1px solid var(--line);border-radius:3px;text-align:center;overflow:hidden}.s1{background:var(--ban);color:#fff;font-weight:600;padding:8px}.s2{padding:14px 10px;font-weight:600;background:var(--alt)}
 .nw{max-width:380px}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.ccard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--teal);border-radius:4px;background:var(--bg);padding:16px;cursor:pointer;font:inherit;color:var(--ink)}.ccard:hover,.ccard:focus-visible{background:var(--alt)}.ccard b{font-family:Lora,serif;font-size:1.05rem}.ccard small{color:var(--head);font-weight:600;margin-top:auto;padding-top:6px}
+.ccard img,.ccov{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:3px;background:var(--alt);display:flex;align-items:center;justify-content:center;font:700 2.4rem Lora,serif;color:var(--head)}.chead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.chead img{width:84px;height:84px;border-radius:6px;object-fit:cover;flex:none}.chead h3{margin:0 0 2px}
 .crs{border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:16px}.crs h3{margin:0 0 4px}.les{border-top:1px solid var(--line);padding:12px 0}.lt{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.lb{display:flex;gap:8px;flex-wrap:wrap}.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}.ph{height:230px;display:flex;align-items:center;justify-content:center;background:var(--alt)}.ph img{width:100%;height:100%;object-fit:cover}.s3{padding:10px;text-align:center}.s3 .msg{margin-top:6px}
 html{color-scheme:light}
 @media(max-width:720px){.lay{grid-template-columns:1fr;gap:12px}#menu{flex-direction:row;overflow-x:auto;white-space:nowrap}#menu button{flex:none;border-bottom:0;border-right:1px solid var(--line)}#menu button:last-child{border-right:0}.pi{grid-template-columns:1fr}.crumb{font-size:.9rem}}
@@ -443,24 +444,38 @@ function autoReceipt(r){var a=receiptApp(r);
   toast("Receipt emailed to "+a.email+".");sb.from("receipts").update({emailed_at:new Date().toISOString()}).eq("id",r.id).then(function(){})})
  .catch(function(e){toast("The receipt could not be emailed ("+(e&&e.message||"error")+"). It was downloaded instead.",1);savePdf(r)})}
 var LC=[],LL=[],LSEL=null;
+function cvu(c){return c&&c.cover_path?sb.storage.from("course-covers").getPublicUrl(c.cover_path).data.publicUrl:""}
+function curC(){return LC.filter(function(x){return String(x.id)===String(LSEL)})[0]}
+function setMS(b){try{var c=curC(),u=cvu(c);if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:b.getAttribute("data-t")||"Lesson",artist:"Born For Service",album:c?c.title:"",artwork:u?[{src:u,sizes:"512x512",type:"image/jpeg"}]:[]})}catch(e){}}
+function id3(buf,title,album,img){var u=new Uint8Array(buf),s=0,enc=new TextEncoder();
+ if(u[0]===73&&u[1]===68&&u[2]===51){s=10+(((u[6]&127)<<21)|((u[7]&127)<<14)|((u[8]&127)<<7)|(u[9]&127))+((u[5]&16)?10:0)}
+ function fr(id,d){var o=new Uint8Array(10+d.length),i;for(i=0;i<4;i++)o[i]=id.charCodeAt(i);o[4]=(d.length>>>24)&255;o[5]=(d.length>>>16)&255;o[6]=(d.length>>>8)&255;o[7]=d.length&255;o.set(d,10);return o}
+ function txt(id,t){var d=[1,255,254],i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);d.push(c&255,c>>8)}return fr(id,new Uint8Array(d))}
+ var mime=enc.encode("image/jpeg"),im=new Uint8Array(img),ad=new Uint8Array(4+mime.length+im.length),k=0;ad[k++]=0;ad.set(mime,k);k+=mime.length;ad[k++]=0;ad[k++]=3;ad[k++]=0;ad.set(im,k);
+ var fs=[txt("TIT2",title),txt("TALB",album),txt("TPE1","Born For Service"),fr("APIC",ad)],tot=0;fs.forEach(function(f){tot+=f.length});
+ var h=new Uint8Array([73,68,51,3,0,0,(tot>>21)&127,(tot>>14)&127,(tot>>7)&127,tot&127]);return [h].concat(fs,[u.subarray(s)])}
+function dlTagged(b,p){var n=b.getAttribute("data-n")||"lesson.mp3",c=curC(),u=cvu(c);if(!c||!u||!/\.mp3$/i.test(n))return false;var old=b.textContent;b.textContent="Preparing...";
+ var plain=function(){b.textContent=old;b.disabled=false;sb.storage.from("lesson-audio").createSignedUrl(p,60,{download:n}).then(function(r){if(r.error||!r.data){alert("Could not download this file. Please try again.");return}var x=document.createElement("a");x.href=r.data.signedUrl;x.download="";document.body.appendChild(x);x.click();x.remove()})};
+ sb.storage.from("lesson-audio").createSignedUrl(p,300).then(function(r){if(r.error||!r.data)throw 0;return Promise.all([fetch(r.data.signedUrl).then(function(x){if(!x.ok)throw 0;return x.arrayBuffer()}),fetch(u).then(function(x){if(!x.ok)throw 0;return x.arrayBuffer()})])}).then(function(a){
+  var x=document.createElement("a");x.href=URL.createObjectURL(new Blob(id3(a[0],b.getAttribute("data-t")||n,c.title,a[1]),{type:"audio/mpeg"}));x.download=n;document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(x.href)},60000);b.textContent=old;b.disabled=false}).catch(plain);return true}
 function renderLessons(cs,ls){LC=cs;LL=ls;LSEL=null;drawLessons()}
 function drawLessons(){
  var h=$("tL");
  if(!LC.length){h.innerHTML='<p class="mute">No courses are available yet. Check again later.</p>';return}
  if(LSEL===null){
   h.innerHTML='<p class="mute" style="margin-top:0">Choose a course to see its audio lessons.</p><div class="cgrid">'+LC.map(function(c){var n=LL.filter(function(x){return String(x.course_id)===String(c.id)}).length;
-   return'<button type="button" class="ccard" data-a="open" data-c="'+esc(c.id)+'"><b>'+esc(c.title)+'</b>'+(c.description?'<span class="mute">'+esc(c.description)+'</span>':'')+'<small>'+n+' lesson'+(n===1?'':'s')+' &rsaquo;</small></button>'}).join("")+'</div>';return}
+   return'<button type="button" class="ccard" data-a="open" data-c="'+esc(c.id)+'">'+(cvu(c)?'<img alt="" loading="lazy" src="'+esc(cvu(c))+'">':'<span class="ccov">'+esc(String(c.title).trim().charAt(0).toUpperCase())+'</span>')+'<b>'+esc(c.title)+'</b>'+(c.description?'<span class="mute">'+esc(c.description)+'</span>':'')+'<small>'+n+' lesson'+(n===1?'':'s')+' &rsaquo;</small></button>'}).join("")+'</div>';return}
  var c=LC.filter(function(x){return String(x.id)===String(LSEL)})[0];if(!c){LSEL=null;drawLessons();return}
  var l=LL.filter(function(x){return String(x.course_id)===String(c.id)});
- h.innerHTML='<button type="button" class="btn o sm" data-a="back">&larr; All courses</button><div class="crs" style="margin-top:12px"><h3>'+esc(c.title)+'</h3>'+(c.description?'<p class="mute">'+esc(c.description)+'</p>':'')+
-  (l.length?l.map(function(x,i){return'<div class="les"><div class="lt"><b>'+(i+1)+'. '+esc(x.title)+'</b><small class="mute">'+(x.size_bytes?Math.max(.1,x.size_bytes/1048576).toFixed(1)+" MB":"")+'</small></div><div class="lb"><button class="btn sm" data-a="play" data-p="'+esc(x.file_path)+'">Listen</button><button class="btn o sm" data-a="dl" data-p="'+esc(x.file_path)+'" data-n="'+esc(x.file_name||x.title)+'">Download</button></div><div class="pl"></div></div>'}).join(""):'<p class="mute">No audio lessons in this course yet.</p>')+'</div>'}
+ h.innerHTML='<button type="button" class="btn o sm" data-a="back">&larr; All courses</button><div class="crs" style="margin-top:12px"><div class="chead">'+(cvu(c)?'<img alt="" src="'+esc(cvu(c))+'">':'')+'<div><h3>'+esc(c.title)+'</h3>'+(c.description?'<p class="mute" style="margin:0">'+esc(c.description)+'</p>':'')+'</div></div>'+
+  (l.length?l.map(function(x,i){return'<div class="les"><div class="lt"><b>'+(i+1)+'. '+esc(x.title)+'</b><small class="mute">'+(x.size_bytes?Math.max(.1,x.size_bytes/1048576).toFixed(1)+" MB":"")+'</small></div><div class="lb"><button class="btn sm" data-a="play" data-t="'+esc(x.title)+'" data-p="'+esc(x.file_path)+'">Listen</button><button class="btn o sm" data-a="dl" data-t="'+esc(x.title)+'" data-p="'+esc(x.file_path)+'" data-n="'+esc(x.file_name||x.title)+'">Download</button></div><div class="pl"></div></div>'}).join(""):'<p class="mute">No audio lessons in this course yet.</p>')+'</div>'}
 $("tL").onclick=function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a");
  if(a==="open"){LSEL=b.getAttribute("data-c");drawLessons();$("tL").scrollIntoView({block:"start"});return}
  if(a==="back"){LSEL=null;drawLessons();$("tL").scrollIntoView({block:"start"});return}
  var p=b.getAttribute("data-p");b.disabled=true;
  if(a==="play"){sb.storage.from("lesson-audio").createSignedUrl(p,7200).then(function(r){b.disabled=false;if(r.error||!r.data){alert("Could not load this audio. Please try again.");return}
-  var pl=b.closest(".les").querySelector(".pl");pl.innerHTML='<audio controls preload="none" style="width:100%;margin-top:8px" src="'+r.data.signedUrl+'"></audio>';var au=pl.firstChild;if(au.play)au.play().catch(function(){})})}
- else{sb.storage.from("lesson-audio").createSignedUrl(p,60,{download:b.getAttribute("data-n")||true}).then(function(r){b.disabled=false;if(r.error||!r.data){alert("Could not download this file. Please try again.");return}
+  var pl=b.closest(".les").querySelector(".pl");pl.innerHTML='<audio controls preload="none" style="width:100%;margin-top:8px" src="'+r.data.signedUrl+'"></audio>';var au=pl.firstChild;setMS(b);if(au.play)au.play().catch(function(){})})}
+ else{if(dlTagged(b,p))return;sb.storage.from("lesson-audio").createSignedUrl(p,60,{download:b.getAttribute("data-n")||true}).then(function(r){b.disabled=false;if(r.error||!r.data){alert("Could not download this file. Please try again.");return}
   var x=document.createElement("a");x.href=r.data.signedUrl;x.download="";document.body.appendChild(x);x.click();x.remove()})}};
 function setPhoto(){var h=$("ph");if(!me.photo_path)return;sb.storage.from("student-photos").createSignedUrl(me.photo_path,3600).then(function(r){if(r.data&&r.data.signedUrl)h.innerHTML='<img alt="Profile photo" src="'+r.data.signedUrl+'">'})}
 function upPhoto(){var f=this.files[0],m=$("pm");m.style.color="";m.textContent="";if(!f)return;
