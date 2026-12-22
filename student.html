@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="color-scheme" content="light only">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F8F86">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BFS"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Students Portal | Born For Service School of Ministry</title>
 <meta name="claude:search" content="Students Portal for Born For Service School of Ministry where students sign in to see lessons, assessments, grades and announcements.">
@@ -259,7 +262,9 @@ html{color-scheme:light}
 <label for="id">Student number or email</label><input id="id" autocomplete="username">
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
 <button id="go" class="btn full">Log in</button><div id="m1" class="msg"></div>
-<p class="mute" style="font-size:.85rem;margin-top:16px">First time? Use your student number (or email) and the temporary password the school gave you. You will then choose your own password.</p><p style="margin:10px 0 0"><a href="#" id="fg">Forgot your password?</a></p></section>
+<p class="mute" style="font-size:.85rem;margin-top:16px">First time? Use your student number (or email) and the temporary password the school gave you. You will then choose your own password.</p><p style="margin:10px 0 0"><a href="#" id="fg">Forgot your password?</a></p>
+<div id="inst" hidden style="margin-top:16px;padding:12px 14px;border:1px solid var(--teal);border-radius:4px;background:var(--alt)"><b>Get the BFS app</b><p class="mute" style="margin:4px 0 8px;font-size:.9rem">Install the Students Portal on your phone for one-tap access to your lessons, grades and finances.</p><button type="button" id="instb" class="btn sm">Install the app</button><p id="insti" class="mute" hidden style="margin:0;font-size:.9rem">On iPhone: tap the Share button in Safari, then choose <b>Add to Home Screen</b>.</p></div>
+<div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center"><p class="mute" style="margin:0 0 8px;font-size:.9rem">Are you part of the BFS staff?</p><a href="admin.html" class="btn o full" style="display:block;text-align:center;text-decoration:none">Log in as an admin</a><p class="mute" style="margin:8px 0 0;font-size:.8rem">Full administrators, the finance manager and the registrar sign in here.</p></div></section>
 
 <section id="vFg" class="card narrow hide"><h2>Reset your password</h2>
 <p class="mute">Enter the email address on your BFS student record. We will email you a link to choose a new password.</p>
@@ -964,5 +969,15 @@ sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){REC=true;sho
 if(/error_code=otp_expired|error=access_denied/.test(location.hash)){history.replaceState(null,"",location.pathname);show("vLogin");$("m1").textContent="That reset link has expired or was already used. Please request a new one."}
 else if(REC){sb.auth.getSession().then(function(r){if(r.data.session)show("vPw")})}
 else boot();
+})();
+</script>
+<script>
+(function(){var d=null,b=document.getElementById("instb"),box=document.getElementById("inst");if(!b||!box)return;
+ if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)return;
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent)){box.hidden=false;b.hidden=true;document.getElementById("insti").hidden=false}
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();d=e;box.hidden=false});
+ b.onclick=function(){if(!d)return;d.prompt();d.userChoice.then(function(){d=null;box.hidden=true})};
+ window.addEventListener("appinstalled",function(){box.hidden=true});
+ try{if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}
 })();
 </script></body></html>
