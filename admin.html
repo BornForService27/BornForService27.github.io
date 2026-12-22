@@ -670,9 +670,10 @@ function renderStudents(){
 }
 function renderBin(){
   var A=apps.filter(function(a){return a.deleted_at}),R=(stuRows||[]).filter(function(s){return s.source!=="application"&&s.reg_deleted_at&&!s.deleted_at}),S=(stuRows||[]).filter(function(s){return s.deleted_at}),C=binReceipts||[];
+  if(ME.role==="finance"){A=[];R=[];S=[]}if(ME.role==="registrar")C=[];var hide={finance:{Applications:1,Registrations:1,Students:1},registrar:{Receipts:1}}[ME.role]||{};
   var n=A.length+R.length+S.length+C.length;$("bbadge").textContent=n?" ("+n+")":"";
   function it(kind,id,name,sub,forever){return'<div class="card"><div class="row"><div style="flex:1"><b>'+esc(name)+'</b><div class="mute">'+sub+'</div></div><button data-brs="'+kind+':'+id+'">Restore</button>'+(forever?'<button class="o" data-bdel="'+kind+':'+id+'" style="color:#B3261E;border-color:#B3261E">Delete forever</button>':'')+'</div></div>'}
-  function sec(t,l,f){return'<h3>'+t+' ('+l.length+')</h3>'+(l.length?l.map(f).join(""):'<p class="mute">Nothing here.</p>')}
+  function sec(t,l,f){if(hide[t])return"";return'<h3>'+t+' ('+l.length+')</h3>'+(l.length?l.map(f).join(""):'<p class="mute">Nothing here.</p>')}
   $("binlist").innerHTML=sec("Applications",A,function(a){return it("a",a.id,a.full_name,esc(LABEL[a.status]||a.status)+" &middot; deleted "+esc(fmtDate(a.deleted_at))+(a.status==="accepted"?" &middot; the student stays in the register":""),true)})
    +sec("Registrations",R,function(s){return it("r",s.id,s.full_name,esc(s.student_number)+" &middot; "+esc(s.status==="verified"?"verified, the student stays in the register":s.status)+" &middot; deleted "+esc(fmtDate(s.reg_deleted_at)),s.status!=="verified")})
    +sec("Students",S,function(s){return it("s",s.id,s.full_name,esc(s.student_number)+" &middot; "+esc(s.programme||"")+" &middot; deleted "+esc(fmtDate(s.deleted_at)),true)})
@@ -897,10 +898,11 @@ function bfsGate(go){sb.auth.getSession().then(function(r){var t=r.data&&r.data.
   if(q.error){ME.nop=1;go();toast("Admin profiles are not set up yet. Run admin-profiles.sql once in the Supabase SQL Editor.",1);return}
   var p=(q.data||[])[0];if(!p||!p.full_name||!p.position){openPf(p,true,go);return}
   setMe(p);try{if(!sessionStorage.bfs_si){sessionStorage.bfs_si=1;logAct("Signed in","")}}catch(e){}go()})}).catch(function(){go()})}
-var RL={admin:"Full admin",finance:"Finance only"},ROLES={};
-function bfsStart(){if(ME.role!=="finance")return loadApps().then(loadReceipts).then(loadStudents).then(bfsFixNames);
- var ok={fin:1,rec:1};document.querySelectorAll(".tabs button").forEach(function(b){if(!ok[b.getAttribute("data-t")])b.hidden=true});
- document.querySelector('.tabs [data-t="fin"]').click();return loadReceipts().then(loadStudents)}
+var RL={admin:"Full admin",finance:"Finance only",registrar:"Registrar only"},RD={admin:"They will get full access to the admin portal.",finance:"They will only see Students Financial Records, Receipts and the receipts in the Recycle bin.",registrar:"They will only see Applications, Registrations, Students and their Recycle bin items."},TABS={finance:{fin:1,rec:1,bin:1},registrar:{apps:1,reg:1,stu:1,bin:1}},ROLES={};
+function bfsStart(){var ok=TABS[ME.role];if(!ok)return loadApps().then(loadReceipts).then(loadStudents).then(bfsFixNames);
+ document.querySelectorAll(".tabs button").forEach(function(b){if(!ok[b.getAttribute("data-t")])b.hidden=true});
+ if(ME.role==="finance"){document.querySelector('.tabs [data-t="fin"]').click();return loadReceipts().then(loadStudents)}
+ return loadApps().then(loadStudents).then(bfsFixNames)}
 function bfsOut(){try{sessionStorage.removeItem("bfs_si")}catch(e){}
  (ME.id&&!ME.nop?logAct("Signed out",""):Promise.resolve()).then(function(){return sb.auth.signOut()}).then(function(){location.reload()})}
 function setMe(p){ME.p=p;var b=$("me");b.hidden=false;b.innerHTML=avH(p.full_name,p.photo_path)+'<span>'+esc(String(p.full_name).split(" ")[0])+'</span>';fillAv(b)}
@@ -924,7 +926,7 @@ $("pfsv").onclick=function(){var n=properName($("pfn").value),ps=$("pfp").value.
    ME.nop=0;setMe(Object.assign({},PFP,row,{user_id:ME.id,email:ME.email}));$("pf").hidden=true;
    logAct(isNew?"Created their admin profile":"Updated their admin profile",n+" · "+ps);if(PFG){var g=PFG;PFG=null;g()}})})};
 function roleSel(p){var r=ROLES[p.user_id]||"admin";if(p.user_id===ME.id)return"Role: "+RL[r]+" (you)";
- return'Role <select data-role="'+esc(p.user_id)+'" style="width:auto;padding:3px 6px"><option value="admin"'+(r==="admin"?" selected":"")+'>Full admin</option><option value="finance"'+(r==="finance"?" selected":"")+'>Finance only</option></select>'}
+ return'Role <select data-role="'+esc(p.user_id)+'" style="width:auto;padding:3px 6px"><option value="admin"'+(r==="admin"?" selected":"")+'>Full admin</option><option value="finance"'+(r==="finance"?" selected":"")+'>Finance only</option><option value="registrar"'+(r==="registrar"?" selected":"")+'>Registrar only</option></select>'}
 function delLog(flt,what){sb.from("admin_log").delete().filt(flt).then(function(r){if(r.error){alert("Could not delete. Run the latest admin-profiles.sql in the Supabase SQL Editor, then try again.");return}
  logAct("Cleared activity log entries","Removed "+what).then(renderLog)})}
 function renderLog(){var el=$("alog");el.innerHTML='<p class="mute">Loading...</p>';
@@ -936,13 +938,13 @@ function drawLog(first){var el=$("alog"),f=first?"":($("lgf")||{}).value||"",q=f
  var rows=LOGD.filter(function(x){return(!f||x.admin_email===f)&&(!q||[x.action,x.detail,x.admin_name,x.admin_email].join(" ").toLowerCase().indexOf(q)>=0)});
  var T=function(d){return new Date(d).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lusaka"})};
  el.innerHTML='<h2>Admin activity log</h2><p class="mute">Every change made in this portal is recorded here with the administrator who made it. Entries cannot be edited. Administrators can delete entries or clear the log, and each clearing is itself recorded.</p>'
- +'<h3>Administrators and roles</h3><p class="mute">A <b>Full admin</b> can use the whole portal. A <b>Finance only</b> user sees just Students Financial Records and Receipts.</p><div class="tm">'+(TEAM.length?TEAM.map(function(p){return'<div>'+avH(p.full_name,p.photo_path)+'<span><b>'+esc(p.full_name)+'</b><small>'+esc(p.position||"")+' &middot; '+esc(p.email||"")+'</small><small>'+roleSel(p)+'</small></span></div>'}).join(""):'<span class="mute">No profiles yet.</span>')+'</div>'
+ +'<h3>Administrators and roles</h3><p class="mute">A <b>Full admin</b> can use the whole portal. A <b>Finance only</b> user sees just Students Financial Records and Receipts. A <b>Registrar only</b> user sees just Applications, Registrations and Students.</p><div class="tm">'+(TEAM.length?TEAM.map(function(p){return'<div>'+avH(p.full_name,p.photo_path)+'<span><b>'+esc(p.full_name)+'</b><small>'+esc(p.position||"")+' &middot; '+esc(p.email||"")+'</small><small>'+roleSel(p)+'</small></span></div>'}).join(""):'<span class="mute">No profiles yet.</span>')+'</div>'
  +'<div class="row"><select id="lgf" style="width:auto"><option value="">All administrators</option>'+Object.keys(em).sort().map(function(e){return'<option value="'+esc(e)+'"'+(e===f?" selected":"")+'>'+esc(e)+'</option>'}).join("")+'</select><input id="lgq" placeholder="Search the log" value="'+esc(q)+'" style="max-width:260px"><span class="mute">'+rows.length+' of '+LOGD.length+' (latest 500)</span><span style="flex:1"></span><button class="o sm" id="lgds">Delete selected</button> <button class="o sm" id="lgca" style="color:#B3261E">Clear entire log</button></div>'
  +(rows.length?'<div style="overflow-x:auto"><table class="lgt"><tr><th><input type="checkbox" id="lgall" style="width:auto" aria-label="Select all"></th><th>When</th><th>Administrator</th><th>Activity</th></tr>'+rows.map(function(x){var p=TEAM.filter(function(t){return t.user_id===x.admin_id})[0]||{};
   return'<tr><td><input type="checkbox" style="width:auto" data-lg="'+x.id+'"></td><td class="w">'+T(x.created_at)+'</td><td>'+avH(x.admin_name||p.full_name||x.admin_email,p.photo_path)+' <b>'+esc(x.admin_name||p.full_name||"")+'</b><br><small class="mute">'+esc(x.admin_email||"")+'</small></td><td><b>'+esc(x.action)+'</b>'+(x.detail?'<br><small class="mute">'+esc(x.detail)+'</small>':"")+'</td></tr>'}).join("")+'</table></div>':'<p class="mute">Nothing recorded yet.</p>');
  fillAv(el);$("lgf").onchange=function(){drawLog()};
  [].forEach.call(el.querySelectorAll("[data-role]"),function(s){s.onchange=function(){var uid=s.getAttribute("data-role"),v=s.value,p=TEAM.filter(function(t){return t.user_id===uid})[0]||{};
-  if(!confirm("Change the role of "+(p.full_name||"this administrator")+" to "+RL[v]+"?\n\n"+(v==="finance"?"They will only see Students Financial Records and Receipts.":"They will get full access to the admin portal."))){drawLog();return}
+  if(!confirm("Change the role of "+(p.full_name||"this administrator")+" to "+RL[v]+"?\n\n"+RD[v])){drawLog();return}
   sb.from("admins").update({role:v}).eq("user_id",uid).then(function(r){if(r.error){alert("Could not change the role. Run the latest admin-profiles.sql in the Supabase SQL Editor, then try again.");drawLog();return}
    ROLES[uid]=v;logAct("Changed an administrator's role",(p.full_name||p.email||"")+" to "+RL[v]);drawLog()})}});
  $("lgall").onchange=function(){[].forEach.call(el.querySelectorAll("[data-lg]"),function(c){c.checked=$("lgall").checked})};
