@@ -1,6 +1,6 @@
 // BFS Students App service worker. Caches only the app shell; school data, lessons and
 // files always come live from the network, so students never see stale grades or finances.
-const V = "bfs-app-v1";
+const V = "bfs-app-v2";
 const SHELL = ["student.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
