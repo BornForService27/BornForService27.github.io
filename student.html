@@ -1001,6 +1001,7 @@ if(/error_code=otp_expired|error=access_denied/.test(location.hash)){history.rep
 else if(REC){sb.auth.getSession().then(function(r){if(r.data.session)show("vPw")})}
 else boot();
 (function(){
+var SIDV="";function SID(){return SIDV||String(me.id)}
 var PEO={},FAML=[],BYN={},PRF=null,AV={},MU={},THR=[],MG={w:null,m:[],sig:""},STG=[],REC=null,CT="t",PREV="fa",T2=null,T3=null,OK=true,PEND=0;
 var KEYS=[["student_number","Student number"],["gender","Gender"],["dob","Date of birth"],["programme","Programme"],["intake","Intake"],["phone","Mobile number"],["address","Address"],["province","Province"],["country","Country"]],DEF={dob:"me",phone:"me",address:"me"};
 var IC={clip:'<path d="M21 12.5l-8.5 8.5a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.3-8.3"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',file:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
@@ -1015,13 +1016,13 @@ function paint(root){[].forEach.call((root||document).querySelectorAll("[data-av
 function signPh(){var ps=[];Object.keys(PEO).forEach(function(k){var p=PEO[k].photo_path;if(p&&!AV[p]&&ps.indexOf(p)<0)ps.push(p)});if(!ps.length)return Promise.resolve();
  return sb.storage.from("student-photos").createSignedUrls(ps,3600).then(function(r){(r.data||[]).forEach(function(o){if(o&&o.signedUrl)AV[o.path]=o.signedUrl});paint()}).catch(function(){})}
 function reg(p){var o=PEO[p.id]||{};PEO[p.id]=Object.assign(o,p,{name:pn(p.name||o.name)});BYN[PEO[p.id].name.toLowerCase()]=p.id}
-function loadFam(f){if(FAML.length&&!f)return Promise.resolve(FAML);return rpc("bfs_family").then(function(l){FAML=l||[];FAML.forEach(reg);reg({id:String(me.id),name:me.full_name,photo_path:me.photo_path,programme:me.programme});return signPh().then(function(){return FAML})}).catch(function(){OK=false;return[]})}
+function loadFam(f){if(FAML.length&&!f)return Promise.resolve(FAML);return rpc("bfs_family").then(function(l){FAML=l||[];FAML.forEach(reg);reg({id:SID(),name:me.full_name,photo_path:me.photo_path,programme:me.programme});return signPh().then(function(){return FAML})}).catch(function(){OK=false;return[]})}
 function nl(n,id){var i=id||BYN[pn(n).toLowerCase()];return i?'<a href="#" class="plk" data-prof="'+esc(i)+'">'+esc(n)+'</a>':esc(n)}
 window.SOCNL=function(n){return nl(n)};
 /* ---------- own profile ---------- */
 function pv(k){return(PRF.privacy&&PRF.privacy[k])||DEF[k]||"public"}
 function mv(k){return{student_number:me.student_number,gender:me.gender,dob:me.date_of_birth?fmt(me.date_of_birth):"",programme:me.programme,intake:me.intake_year,phone:me.phone,address:me.address,province:me.province,country:PRF.country}[k]}
-function renderMe(){if(!PRF)PRF={bio:"",country:"",show_in_family:true,privacy:{}};var st={verified:"Admitted",pending:"Pending",rejected:"Not admitted"}[me.status]||me.status,id=String(me.id);
+function renderMe(){if(!PRF)PRF={bio:"",country:"",show_in_family:true,privacy:{}};var st={verified:"Admitted",pending:"Pending",rejected:"Not admitted"}[me.status]||me.status,id=SID();
  reg({id:id,name:me.full_name,photo_path:me.photo_path,programme:me.programme});
  $("tPi").innerHTML='<div class="pfh"><div class="pfcv"></div><div class="pfb"><div id="ph" class="pfav" style="background:'+colr(me.full_name)+'"><span>'+esc(inz(me.full_name))+'</span></div><div class="pfi"><h2>'+esc(me.full_name)+'</h2><p class="pfbio">'+(PRF.bio?esc(PRF.bio):'<i class="mute">Add a short bio so other students can get to know you.</i>')+'</p><p class="mute" style="margin:2px 0 0">'+esc([me.programme,me.intake_year?"Intake "+me.intake_year:""].filter(Boolean).join(" \u00B7 "))+'</p><span class="chip">'+esc(st)+'</span></div><div class="pfa"><label class="btn o sm" for="pf" style="cursor:pointer">'+(me.photo_path?"Change photo":"Upload photo")+'</label><input id="pf" type="file" accept="image/*" class="hide"><button type="button" class="btn sm" id="pfe">Edit profile</button><div id="pm" class="msg"></div></div></div></div>'
  +'<div class="card hide" id="pfed"><h3 style="margin-top:0">Edit profile</h3><label for="pbio">Bio</label><textarea id="pbio" rows="3" maxlength="300" placeholder="Tell other students about yourself">'+esc(PRF.bio)+'</textarea><label for="pctr">Country</label><input id="pctr" maxlength="60" value="'+esc(PRF.country)+'"><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pshow" style="width:auto"'+(PRF.show_in_family?" checked":"")+'> Show me in the BFS Family list</label><p style="margin:12px 0 0"><button class="btn sm" id="pfs">Save</button> <button class="btn o sm" id="pfc">Cancel</button></p></div>'
@@ -1042,7 +1043,7 @@ function drawFam(){var b=$("tFa");if(!OK){b.innerHTML='<div class="card"><h3>BFS
  $("fq").oninput=function(){var v=this.value,s=this.selectionStart;drawFam();var n=$("fq");n.focus();n.setSelectionRange(s,s)};$("fp").onchange=drawFam;paint(b)}
 function showFam(){$("tFa").innerHTML='<p class="mute">Loading\u2026</p>';loadFam(true).then(drawFam)}
 /* ---------- view profile ---------- */
-function openProf(id){id=String(id);if(id===String(me.id)){go("p");return}if(CT!=="pr")PREV=CT;go("pr");var b=$("tPr");b.innerHTML='<p class="mute">Loading\u2026</p>';
+function openProf(id){id=String(id);if(id===SID()){go("p");return}if(CT!=="pr")PREV=CT;go("pr");var b=$("tPr");b.innerHTML='<p class="mute">Loading\u2026</p>';
  rpc("bfs_view_profile",{p_id:id}).then(function(p){if(!p){b.innerHTML='<button class="btn o sm" data-pb>\u2190 Back</button><p class="mute">This profile is not available.</p>';return}
   reg({id:id,name:p.name,photo_path:p.photo_path,programme:(p.fields||{}).programme});
   return signPh().then(function(){var f=p.fields||{},nm=pn(p.name),rows=KEYS.filter(function(k){return f[k[0]]!=null&&f[k[0]]!==""}).map(function(k){var v=f[k[0]];if(k[0]==="dob")v=fmt(v);return'<div class="dr"><span class="dk">'+k[1]+'</span><span class="dv">'+esc(v)+'</span></div>'}).join("");
@@ -1067,7 +1068,7 @@ function badge(n){var b=$("mbd");if(b)b.textContent=n?n:"";document.title=(n?"("
 function unreadPoll(){if(!OK||document.hidden)return;rpc("bfs_msg_unread").then(function(n){badge(Number(n)||0)}).catch(function(){})}
 IC.cam='<path d="M4 7h3l2-2h6l2 2h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/>';IC.trash='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';IC.play='<path d="M7 4l13 8-13 8z" fill="currentColor"/>';IC.pause='<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor" stroke="none"/>';
 var VA=null;
-function hint(e){var m=(e&&e.message)||"unknown error";if(/row-level security|policy|not authorized|unauthorized/i.test(m))return"permission problem. The messaging setup (students-social.sql) may not be complete.";if(/bucket/i.test(m)&&/not found/i.test(m))return"the chat-media storage is missing. Run students-social.sql in Supabase.";if(/exceed|too large|size/i.test(m))return"the file is too large (50 MB maximum).";return m}
+function hint(e){var m=(e&&e.message)||"unknown error";if(/row-level security|policy|not authorized|unauthorized/i.test(m))return"permission problem ("+m+"). Please run students-social-fix.sql in Supabase.";if(/bucket/i.test(m)&&/not found/i.test(m))return"the chat-media storage is missing ("+m+"). Please run students-social-fix.sql in Supabase.";if(/exceed|too large|size/i.test(m))return"the file is too large (50 MB maximum).";return m}
 function openChat(id,keep){id=String(id);MG.w=id;if(!keep){MG.m=[];MG.sig="";STG=[]}var p=PEO[id]||{name:"Student"},c=$("mgc");if(!c)return;$("mg").classList.add("open");
  c.innerHTML='<div class="mch"><button type="button" class="ib mgb" data-mb aria-label="Back to chats">'+ic("back")+'</button><a href="#" class="mci" data-prof="'+esc(id)+'">'+av(id,p.name)+'<span><b>'+esc(pn(p.name))+'</b><small>tap for profile</small></span></a></div><div class="mcm" id="mcm"><p class="mute" style="text-align:center">Loading\u2026</p></div><div id="mst" class="mst hide"></div>'
  +'<div id="mat" class="mat hide"><button type="button" data-m="f2"><i style="background:#7f66ff">'+ic("file")+'</i>Document</button><button type="button" data-m="f1"><i style="background:#007bfc">'+ic("img")+'</i>Photos &amp; videos</button><button type="button" data-m="f3"><i style="background:#ff2e74">'+ic("cam")+'</i>Camera</button></div>'
@@ -1087,7 +1088,7 @@ function vnDur(m){var x=/-(\d+)s-/.exec(m.media_name||"");return x?+x[1]:0}
 function wfBars(m,n){var x=/-\d+s-(\d{8,64})\./.exec(m.media_name||""),a=[],i,h;if(x){for(i=0;i<n;i++)a.push(+x[1].charAt(Math.floor(i*x[1].length/n))||0)}else{h=Number(String(m.id).replace(/\D/g,""))||7;for(i=0;i<n;i++){h=(h*9301+49297)%233280;a.push(Math.round(h/233280*8)+1)}}return a}
 function vnH(m){var bars=wfBars(m,34).map(function(v){return'<i style="height:'+(4+v*2)+'px"></i>'}).join("");
  return'<div class="vn"><button type="button" class="vp" data-vp="'+esc(m.media_path)+'" aria-label="Play">'+ic("play",22)+'</button><div class="vwc"><div class="vw" data-vw="'+esc(m.media_path)+'">'+bars+'</div><span class="vt">'+(m.kind==="voice"?fmtS(vnDur(m)):"Audio")+'</span></div></div>'+(m.kind==="audio"?'<small class="vnn">'+esc(m.media_name||"")+'</small>':"")}
-function bub(m){var mine=m.sender===String(me.id),u=MU[m.media_path],h="",k=m.kind;
+function bub(m){var mine=m.sender===SID(),u=MU[m.media_path],h="",k=m.kind;
  if(m.deleted)h='<i class="mdl">\u26D4 This message was deleted</i>';
  else{if(k==="image")h=u?'<img class="mim" data-mv="'+esc(u)+'" src="'+u+'" alt="">':'<div class="mph">Loading photo\u2026</div>';
   else if(k==="video")h=u?'<video class="mim" controls playsinline preload="metadata" src="'+u+'#t=0.1"></video>':'<div class="mph">Loading video\u2026</div>';
@@ -1103,11 +1104,11 @@ function draw(first){var e=$("mcm");if(!e)return;signMsgs().then(function(){var 
 function shrink(f){return new Promise(function(res){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<1200000)return res(f);var im=new Image(),u=URL.createObjectURL(f);im.onerror=function(){res(f)};im.onload=function(){var k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b?new File([b],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):f)},"image/jpeg",.85)};im.src=u})}
 function kindOf(f){var t=f.type||"";return f._k||(/^image\//.test(t)&&!/svg/.test(t)?"image":/^video\//.test(t)?"video":/^audio\//.test(t)?"audio":"file")}
 function addM(m){MG.m.push(m);draw(true);return m}
-function sendOne(w,f,cap,old){var k=kindOf(f),m=old||addM({id:"p"+(++PEND),sender:String(me.id),recipient:w,kind:k,body:cap||null,media_name:f.name,media_size:f.size,created_at:new Date().toISOString()});m.pending=true;m.failed=false;m.file=f;m.cap=cap;m.w=w;if(old)draw();
- return(k==="image"?shrink(f):Promise.resolve(f)).then(function(ff){var path=[String(me.id),w].sort().join("_")+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+ff.name.replace(/[^\w.\-]+/g,"_").slice(-70);
+function sendOne(w,f,cap,old){var k=kindOf(f),m=old||addM({id:"p"+(++PEND),sender:SID(),recipient:w,kind:k,body:cap||null,media_name:f.name,media_size:f.size,created_at:new Date().toISOString()});m.pending=true;m.failed=false;m.file=f;m.cap=cap;m.w=w;if(old)draw();
+ return(k==="image"?shrink(f):Promise.resolve(f)).then(function(ff){var path=[SID(),w].sort().join("_")+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+ff.name.replace(/[^\w.\-]+/g,"_").slice(-70);
   return sb.storage.from("chat-media").upload(path,ff,{contentType:ff.type||"application/octet-stream",upsert:false}).then(function(r){if(r.error)throw r.error;
    return rpc("bfs_msg_send",{p_to:w,p_body:cap||null,p_kind:k,p_path:path,p_name:f.name,p_type:ff.type||f.type||null,p_size:ff.size})})}).then(function(){MG.m=MG.m.filter(function(x){return x!==m});pollChat(true);loadThr()}).catch(function(e){m.pending=false;m.failed=true;draw();sT("Could not send: "+hint(e))})}
-function sendText(w,t,old){var m=old||addM({id:"p"+(++PEND),sender:String(me.id),recipient:w,kind:"text",body:t,created_at:new Date().toISOString()});m.pending=true;m.failed=false;m.w=w;if(old)draw();
+function sendText(w,t,old){var m=old||addM({id:"p"+(++PEND),sender:SID(),recipient:w,kind:"text",body:t,created_at:new Date().toISOString()});m.pending=true;m.failed=false;m.w=w;if(old)draw();
  return rpc("bfs_msg_send",{p_to:w,p_body:t,p_kind:"text"}).then(function(){MG.m=MG.m.filter(function(x){return x!==m});pollChat(true);loadThr()}).catch(function(e){m.pending=false;m.failed=true;draw();sT("Could not send: "+hint(e))})}
 function retry(id){var m=MG.m.filter(function(x){return String(x.id)===String(id)})[0];if(!m||!m.failed)return;if(m.kind==="text")sendText(m.w,m.body,m);else sendOne(m.w,m.file,m.cap,m)}
 function doSend(){var w=MG.w,tx=$("mtx");if(!w)return;var t=tx.value.trim(),fs=STG.slice();if(!t&&!fs.length)return;tx.value="";STG=[];drawStage();tx.style.height="auto";
@@ -1157,7 +1158,7 @@ var og=go;go=function(t){CT=t;og(t);var mm=$("menu");if(t==="pr")[].forEach.call
  if(t!=="m"){clearInterval(T2);clearInterval(T3);stopVn()}if(t==="fa")showFam();if(t==="m")showMsg();if(t==="p"&&PRF)renderMe();
  var on=mm&&mm.querySelector("button.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}};
 window.SOC={init:function(){PN.fa="tFa";PN.pr="tPr";PN.m="tM";TT.fa="BFS Family";TT.m="Messages";moreBtn();
- Promise.all([rpc("bfs_my_profile").catch(function(){OK=false;return null}),loadFam()]).then(function(r){PRF=r[0];if(!PRF&&OK===false)PRF={bio:"",country:"",show_in_family:true,privacy:{}};renderMe();unreadPoll();setInterval(unreadPoll,25000)});renderMe()}};
+ Promise.all([rpc("bfs_my_profile").catch(function(){OK=false;return null}),loadFam()]).then(function(r){PRF=r[0];if(PRF&&PRF.sid)SIDV=String(PRF.sid);if(!PRF&&OK===false)PRF={bio:"",country:"",show_in_family:true,privacy:{}};renderMe();unreadPoll();setInterval(unreadPoll,25000)});renderMe()}};
 })();
 
 })();
