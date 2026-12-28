@@ -1327,7 +1327,7 @@ function asmPdf(d){var J=window.jspdf;if(!J)return null;
   if(ex.length){y+=1;put(ex,L+3,8.5,"italic",[70,70,70])}
   y+=3;P.setDrawColor(225,229,228);P.line(L,y,L+W,y);y+=5});
  if(d.feedback){var fb=ls("Overall feedback: "+d.feedback,W-6,9.5);if(y+fb.length*LH+6>280){P.addPage();y=18}put(fb,L+3,9.5,"normal",[30,30,30])}
- var n=P.getNumberOfPages();for(var i=1;i<=n;i++){P.setPage(i);P.setDrawColor(T[0],T[1],T[2]);P.setLineWidth(.4);P.line(L,285,194,285);P.setTextColor(90,90,90);P.setFont("helvetica","normal");P.setFontSize(8);P.text("Born For Service School of Ministry  |  Computer-generated marked paper  |  Page "+i+" of "+n,105,290,{align:"center"})}
+ var n=P.getNumberOfPages();for(var i=1;i<=n;i++){P.setPage(i);P.setDrawColor(T[0],T[1],T[2]);P.setLineWidth(.4);P.line(L,285,194,285);P.setTextColor(90,90,90);P.setFont("helvetica","normal");P.setFontSize(8);P.text("Born For Service School of Ministry  |  Page "+i+" of "+n,105,290,{align:"center"})}
  return P}
 
 /* ===== Assessments: tests, exams, assignments ===== */
